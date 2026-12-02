@@ -203,7 +203,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprctl plugin list | grep -q hypr-minimize || hyprctl plugin load " .. home .. "/.config/hypr/plugins/hypr-minimize/hypr-minimize.so")
     -- No systemd user session (Void/runit): start PipeWire with the session.
     hl.exec_cmd("command -v systemctl >/dev/null || pgrep -u \"$USER\" -x pipewire >/dev/null || pipewire")
-    hl.exec_cmd("qs")
+    -- qs exits when every output vanishes (lock + DPMS/lid/suspend); respawn it.
+    hl.exec_cmd("while :; do qs; sleep 1; done")
     -- Hyprland's monitor events run the lid-aware apply script. Retire the
     -- second layout writer, which otherwise re-enables a closed laptop panel.
     hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE && systemctl --user stop kanshi.service pyprland.service")
@@ -415,8 +416,8 @@ hl.config({
         dim_around       = 0.6,
         shadow = {
             enabled      = true,
-            range        = 3,
-            render_power = 17,
+            range        = 17,
+            render_power = 3,
             color        = palette.shadow
         },
         blur = {
@@ -623,7 +624,7 @@ hl.layer_rule({ match = { namespace = "dock-genie" }, no_anim = true })
 hl.bind(mod .. " + SPACE", hl.dsp.exec_cmd(vicinae .. " toggle"), { description = "Vicinae" })
 hl.bind(mod .. " + R", hl.dsp.global("quickshell:drawerToggle"))  -- Workspace Drawer
 hl.bind(mod .. " + SHIFT + W", hl.dsp.global("quickshell:widgetEdit")) -- Desktop widgets
-hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd("pkill -x qs; pkill -x quickshell; sleep 0.5; qs"), { description = "Restart quickshell" })
+hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd("pkill -x qs; pkill -x quickshell"), { description = "Restart quickshell" })
 
 -- Apps
 hl.bind(mod .. " + Q", hl.dsp.exec_cmd("kitty"))
